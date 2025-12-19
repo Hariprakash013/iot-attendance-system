@@ -1,0 +1,106 @@
+#include <LiquidCrystal.h>
+#include <SoftwareSerial.h>
+
+/* LCD Pins: RS, EN, D4, D5, D6, D7 */
+LiquidCrystal lcd(13, 12, 11, 10, 9, 8);
+
+/* GSM Serial Communication */
+SoftwareSerial mySerial(6, 7); // RX, TX
+
+String a;
+
+void setup()
+{
+  lcd.begin(16, 2);
+  Serial.begin(9600);
+  mySerial.begin(9600);
+
+  lcd.setCursor(0, 0);
+  lcd.print("   Smart NCC   ");
+  lcd.setCursor(0, 1);
+  lcd.print("Attendance Sys");
+  delay(2000);
+  lcd.clear();
+}
+
+/* RFID Card IDs
+   5000B6E2E1E5 - Vignesh
+   5000F166A265 - Sujay
+   5000F26DA56A
+   5000F1C8630A
+*/
+
+void loop()
+{
+  lcd.setCursor(0, 0);
+  lcd.print("Welcome 2 NCC ");
+  lcd.setCursor(0, 1);
+  lcd.print("Show the Card");
+
+  if (Serial.available() > 0)
+  {
+    a = Serial.readString();
+
+    // Driver / Student Cards
+    // 520036D976CB - Driver
+    // 520036E165E0 - Student 1
+    // 5200338C38D5 - Student 2
+    // 520035B79747 - Student 3
+
+    if (a == "5000B6E2E1E5")
+    {
+      lcd.clear();
+      lcd.setCursor(0, 0);
+      lcd.print("Vignesh Present");
+      lcd.setCursor(0, 1);
+      lcd.print("NCC Activity");
+      delay(2000);
+      gsm1("Vignesh ON Duty NCC");
+    }
+
+    else if (a == "5000F166A265")
+    {
+      lcd.clear();
+      lcd.setCursor(0, 0);
+      lcd.print("Sujay Present");
+      lcd.setCursor(0, 1);
+      lcd.print("NCC Activity");
+      delay(2000);
+      gsm("Sujay ON Duty NCC");
+    }
+  }
+}
+
+/* GSM Function – Number 1 */
+void gsm(String msg)
+{
+  mySerial.print("AT\r\n");
+  delay(500);
+
+  mySerial.print("AT+CMGF=1\r\n");
+  delay(500);
+
+  mySerial.print("AT+CMGS=\"9206987654\"\r\n");
+  delay(500);
+
+  mySerial.print(msg);
+  mySerial.write(0x1A);
+  delay(1000);
+}
+
+/* GSM Function – Number 2 */
+void gsm1(String msg)
+{
+  mySerial.print("AT\r\n");
+  delay(500);
+
+  mySerial.print("AT+CMGF=1\r\n");
+  delay(500);
+
+  mySerial.print("AT+CMGS=\"6385873547\"\r\n");
+  delay(500);
+
+  mySerial.print(msg);
+  mySerial.write(0x1A);
+  delay(1000);
+}
